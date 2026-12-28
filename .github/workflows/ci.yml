@@ -18,8 +18,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # One group per run outside pull requests: GitHub would drop a waiting run of main.
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   # The branch rules require this check by name, see https://github.com/nofuturekid/repo-standards
