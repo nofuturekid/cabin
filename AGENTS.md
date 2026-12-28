@@ -48,4 +48,6 @@ make check   # ruff format --check + ruff check + mypy + pytest
 ```
 
 CI (`.github/workflows/ci.yml`) runs the same checks; green CI on GitHub is
-the acceptance bar, not a local run ("parsed ≠ accepted").
+the acceptance bar, not a local run ("parsed ≠ accepted"). `main` accepts only
+signed commits with a green `required` check; how a pull request lands and
+which rules apply is in [repo-standards](https://github.com/nofuturekid/repo-standards).

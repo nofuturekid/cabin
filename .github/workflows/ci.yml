@@ -1,16 +1,10 @@
 name: CI
 
-# Lint/type/test. Skipped for docs-only changes (paths-ignore) — there are no
-# required status checks on main, so a skipped run does not block merges.
+# Lint/type/test. A pull request always runs it, also for docs only: main
+# requires the check. On main a docs-only push skips it, and with it the image.
 on:
   pull_request:
     branches: [main]
-    paths-ignore:
-      - "**.md"
-      - "docs/**"
-      - "spec/**"
-      - "deploy/**"
-      - "LICENSE"
   push:
     branches: [main]
     paths-ignore:
@@ -23,14 +17,19 @@ on:
 permissions:
   contents: read
 
-jobs:
-  python:
-    name: Python (lint, types, test)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-      - uses: astral-sh/setup-uv@v7
+jobs:
+  # The branch rules require this check by name, see https://github.com/nofuturekid/repo-standards
+  required:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
         with:
           enable-cache: true
 
